@@ -2,7 +2,7 @@
 
 File growth monitoring helps you catch rapidly growing logs and other unusually large files before they consume your available disk space. It runs locally on Windows, reads file metadata only, and is off by default. It never deletes a file, stops a process, or enforces a disk quota.
 
-> The diagrams below illustrate actual controls and their English labels from the source code. They are not screenshots. See **Capture real Windows screenshots** for the reproducible capture procedure; native UI captures are pending.
+> The diagrams below illustrate actual controls and their English labels from the source code. They are not screenshots. The live Windows checks below passed; the actual UI captures could not be exported from the remote capture session. See **Capture real Windows screenshots** for the reproducible capture procedure.
 
 ## Enable monitoring
 
@@ -107,4 +107,17 @@ node scripts/ui-shots.mjs file-growth-en tools/window-probe/steps/file-growth.js
 
 The existing script writes PNG captures and its assertion/layout reports to `target/native-validation/file-growth-en`. Inspect `results.json` and `findings.json` before using the images. The fixture intentionally displays an incomplete-coverage example. Replace the illustrative images above only with verified captures of the actual app; keep captions clear about fixture data versus a live test. See [UI verification](../../development/gpui/verification.md#screenshots-and-recordings) for details.
 
-Actual Windows captures and live observer verification are pending.
+## Windows verification
+
+The Windows x64 test executable built from commit [`aa7862a`](https://github.com/s2005/Argus/commit/aa7862a6c4ea959f90652d83ce6255b82efd96a8) was launched on a Windows VM on December 24, 2026. Its SHA-256 matched the delivered build. The following checks used the actual application's settings and live file observer, not the screenshot fixture.
+
+| Check | Result | Observation |
+| --- | --- | --- |
+| Enable before choosing a folder | Pass | Monitor stayed On; the red prerequisite warning appeared. |
+| Add a disposable folder | Pass | Status changed to Watching. |
+| File size limit: 5 MiB, growth Off | Pass | A staged 6 MiB log triggered Size limit reached; the alert reported 6 MiB size. |
+| Growth limit: 5 MiB/min, size Off | Pass | A separate empty file was observed, then grew by 6 MiB; Growth limit reached appeared. |
+| Remove the final folder | Pass | Monitor stayed On, the prerequisite warning returned, and the old folder's alerts were removed. |
+| Tray notifications, Explorer and handle-lookup actions | Not run | The alert action controls were visible; they were not exercised. |
+
+The remote UI session displayed real screenshots but could not save their image bytes to files. The illustrations remain in this guide until exported Windows captures are available. No GitHub Actions runs were used for this test.
