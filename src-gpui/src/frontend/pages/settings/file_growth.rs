@@ -168,8 +168,7 @@ impl Desktop {
         let p = self.nav.palette;
         let title = label("settings.fileGrowth.title");
         let desc = label("settings.fileGrowth.desc");
-        let can_enable =
-            !config.folders.is_empty() && (config.max_size_mib != 0 || config.max_growth_mib != 0);
+        let can_enable = config.max_size_mib != 0 || config.max_growth_mib != 0;
         let switch = self.toggle(
             "fileGrowth",
             title.clone(),
@@ -197,7 +196,7 @@ impl Desktop {
         if config.folders.is_empty() {
             folders = folders.child(
                 div()
-                    .text_color(p.muted)
+                    .text_color(if config.enabled { p.danger } else { p.muted })
                     .child(label("settings.fileGrowth.noFolders")),
             );
         }
@@ -224,9 +223,6 @@ impl Desktop {
                     this.edit_file_growth(
                         move |config| {
                             config.folders.retain(|candidate| candidate != &path);
-                            if config.folders.is_empty() {
-                                config.enabled = false;
-                            }
                         },
                         window,
                         cx,

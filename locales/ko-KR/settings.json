@@ -18,7 +18,7 @@
     "folders": "모니터링할 폴더",
     "addFolder": "폴더 추가",
     "remove": "제거",
-    "noFolders": "먼저 폴더를 선택하세요.",
+    "noFolders": "모니터링하려면 폴더가 하나 이상 필요합니다.",
     "sizeLimit": "파일 크기 한도",
     "growthLimit": "분당 증가량 한도",
     "limitOff": "끔",

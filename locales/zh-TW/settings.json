@@ -18,7 +18,7 @@
     "folders": "監控資料夾",
     "addFolder": "新增資料夾",
     "remove": "移除",
-    "noFolders": "請先選擇資料夾。",
+    "noFolders": "監控至少需要一個資料夾。",
     "sizeLimit": "檔案大小閾值",
     "growthLimit": "每分鐘增長量閾值",
     "limitOff": "關閉",

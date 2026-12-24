@@ -18,7 +18,7 @@
     "folders": "Watched folders",
     "addFolder": "Add folder",
     "remove": "Remove",
-    "noFolders": "Choose a folder first.",
+    "noFolders": "Monitoring requires at least one folder.",
     "sizeLimit": "File size limit",
     "growthLimit": "Growth limit per minute",
     "limitOff": "Off",

@@ -8,8 +8,10 @@ File growth monitoring helps you catch rapidly growing logs and other unusually 
 
 1. Open **Settings**, then select **File growth**. If necessary, type `File growth` in the settings search box.
 2. Under **Watched folders**, click **Add folder** and choose the directory where your application writes its logs. Subfolders are included. Add up to eight folders; prefer specific log or work directories rather than an entire drive.
-3. Set **File size limit** and **Growth limit per minute**. A value of **Off** disables that individual limit. At least one threshold and one folder are required.
+3. Set **File size limit** and **Growth limit per minute**. A value of **Off** disables that individual limit. At least one threshold is required to enable monitoring.
 4. Turn on **Monitor file growth**. Wait until the folder status is **Watching**.
+
+You can also turn on **Monitor file growth** before adding any folders. The **Watched folders** card then displays **Monitoring requires at least one folder.** The switch stays on, but no folders are watched until you add one. Removing the last folder returns the monitor to this waiting state without switching it off.
 
 ![Illustrated settings panel: numbered callouts show File growth, Add folder, the two limits, and Monitor file growth](../../../docs/images/guide/file-growth-config-illustration.svg)
 
@@ -87,7 +89,7 @@ To test growth independently, use a fresh folder and file, set the file size lim
 
 ## Capture real Windows screenshots
 
-For contributors: the feature branch already contains a fixture scenario in [`tools/window-probe/steps/file-growth.json`](../../../tools/window-probe/steps/file-growth.json). It exercises disabled, configured and alert states, using synthetic data rather than exposing personal paths or logs. It does not verify the live disk observer.
+For contributors: the feature branch already contains a fixture scenario in [`tools/window-probe/steps/file-growth.json`](../../../tools/window-probe/steps/file-growth.json). It exercises disabled, enabled without folders (waiting), configured and alert states, using synthetic data rather than exposing personal paths or logs. It does not verify the live disk observer.
 
 On a Windows computer with an interactive desktop, Git, the repository's Rust/MSVC build prerequisites and Node/pnpm, check out this documentation branch. From the repository root, install the JavaScript dependencies and build the capture probe:
 

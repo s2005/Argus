@@ -215,7 +215,7 @@ fn run(shared: Arc<Shared>, notify: Notify) {
         drop(state);
         if generation != active_generation {
             watched.clear(); // cancel all outstanding notifications before new config
-            if config.enabled {
+            if config.should_watch() {
                 watched.extend((0..config.folders.len()).map(|_| Watched {
                     monitor: None,
                     retry_at: Instant::now(),
@@ -224,7 +224,7 @@ fn run(shared: Arc<Shared>, notify: Notify) {
             active_generation = generation;
             last_notification = None;
         }
-        if !config.enabled {
+        if !config.should_watch() {
             let state = shared.control.lock().unwrap();
             if !state.stopped && state.generation == generation {
                 drop(shared.wake.wait(state).unwrap());

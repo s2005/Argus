@@ -6,6 +6,11 @@
       "settings": {"fileGrowth": {"enabled": false, "folders": [], "maxSizeMib": 100, "maxGrowthMib": 500}},
       "fileGrowth": {"enabled": false, "roots": [], "alerts": [], "notificationsLost": 0, "alertsDropped": 0}
     }}, "capture": "disabled"},
+    {"control": {"clickAnchor": "fileGrowth"}, "inspect": "layout", "label": "enable-without-folder", "expect": {"skippedRequest.command": "set_file_growth_config", "skippedRequest.args.enabled": true, "skippedRequest.args.folderCount": 0}},
+    {"control": {"pointerOutside": true, "data": {
+      "settings": {"fileGrowth": {"enabled": true, "folders": [], "maxSizeMib": 100, "maxGrowthMib": 500}},
+      "fileGrowth": {"enabled": true, "roots": [], "alerts": [], "notificationsLost": 0, "alertsDropped": 0}
+    }}, "capture": "waiting-for-folder"},
     {"control": {"data": {
       "settings": {"fileGrowth": {"enabled": false, "folders": ["C:\\Contoso\\Logs"], "maxSizeMib": 100, "maxGrowthMib": 500}},
       "fileGrowth": {"enabled": false, "roots": [{"path": "C:\\Contoso\\Logs", "status": "disabled", "errorCode": null}], "alerts": []}

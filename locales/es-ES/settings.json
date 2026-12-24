@@ -18,7 +18,7 @@
     "folders": "Carpetas monitorizadas",
     "addFolder": "Añadir carpeta",
     "remove": "Quitar",
-    "noFolders": "Selecciona primero una carpeta.",
+    "noFolders": "La supervisión requiere al menos una carpeta.",
     "sizeLimit": "Límite de tamaño",
     "growthLimit": "Límite de crecimiento por minuto",
     "limitOff": "Desactivado",
