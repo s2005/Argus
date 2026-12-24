@@ -18,7 +18,7 @@
     "folders": "Pastas monitoradas",
     "addFolder": "Adicionar pasta",
     "remove": "Remover",
-    "noFolders": "Selecione uma pasta primeiro.",
+    "noFolders": "O monitoramento requer pelo menos uma pasta.",
     "sizeLimit": "Limite de tamanho",
     "growthLimit": "Limite de crescimento por minuto",
     "limitOff": "Desativado",

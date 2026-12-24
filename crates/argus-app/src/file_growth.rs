@@ -34,7 +34,6 @@ impl Default for Config {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConfigError {
     TooManyFolders,
-    FolderRequired,
     RelativeFolder,
     DuplicateFolder,
     ThresholdTooLarge,
@@ -42,12 +41,14 @@ pub enum ConfigError {
 }
 
 impl Config {
+    /// An enabled monitor without folders is waiting for configuration.
+    pub fn should_watch(&self) -> bool {
+        self.enabled && !self.folders.is_empty()
+    }
+
     pub fn limits(&self) -> Result<Limits, ConfigError> {
         if self.folders.len() > MAX_FOLDERS {
             return Err(ConfigError::TooManyFolders);
-        }
-        if self.enabled && self.folders.is_empty() {
-            return Err(ConfigError::FolderRequired);
         }
         for (i, path) in self.folders.iter().enumerate() {
             if !path.is_absolute() {
@@ -154,6 +155,7 @@ mod tests {
         let c = Config::default();
         assert!(!c.enabled);
         assert!(c.folders.is_empty());
+        assert!(!c.should_watch());
         assert_eq!(
             c.limits().unwrap(),
             Limits {
@@ -164,12 +166,34 @@ mod tests {
     }
 
     #[test]
-    fn enabled_config_requires_folder_and_at_least_one_threshold() {
+    fn enabled_config_can_wait_for_folder() {
         let mut c = Config {
             enabled: true,
             ..Default::default()
         };
-        assert_eq!(c.limits(), Err(ConfigError::FolderRequired));
+        assert!(c.limits().is_ok());
+        assert!(!c.should_watch());
+        c.folders.push(root());
+        assert!(c.limits().is_ok());
+        assert!(c.should_watch());
+        c.folders.clear();
+        assert!(c.enabled);
+        assert!(c.limits().is_ok());
+        assert!(!c.should_watch());
+        // The waiting state must also survive an application restart.
+        let saved = serde_json::to_string(&c).unwrap();
+        assert_eq!(serde_json::from_str::<Config>(&saved).unwrap(), c);
+        c.folders.push(root());
+        c.enabled = false;
+        assert!(!c.should_watch());
+    }
+
+    #[test]
+    fn enabled_config_requires_at_least_one_threshold() {
+        let mut c = Config {
+            enabled: true,
+            ..Default::default()
+        };
         c.folders.push(root());
         c.max_size_mib = 0;
         c.max_growth_mib = 0;

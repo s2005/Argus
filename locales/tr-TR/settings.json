@@ -18,7 +18,7 @@
     "folders": "İzlenen klasörler",
     "addFolder": "Klasör ekle",
     "remove": "Kaldır",
-    "noFolders": "Önce bir klasör seçin.",
+    "noFolders": "İzleme için en az bir klasör gereklidir.",
     "sizeLimit": "Dosya boyutu sınırı",
     "growthLimit": "Dakikalık büyüme sınırı",
     "limitOff": "Kapalı",

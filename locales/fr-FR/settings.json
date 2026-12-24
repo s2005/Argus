@@ -18,7 +18,7 @@
     "folders": "Dossiers surveillés",
     "addFolder": "Ajouter un dossier",
     "remove": "Retirer",
-    "noFolders": "Choisissez d’abord un dossier.",
+    "noFolders": "La surveillance nécessite au moins un dossier.",
     "sizeLimit": "Limite de taille du fichier",
     "growthLimit": "Limite de croissance par minute",
     "limitOff": "Désactivée",

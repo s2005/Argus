@@ -18,7 +18,7 @@
     "folders": "監視対象フォルダー",
     "addFolder": "フォルダーを追加",
     "remove": "削除",
-    "noFolders": "最初にフォルダーを選択してください。",
+    "noFolders": "監視には少なくとも1つのフォルダーが必要です。",
     "sizeLimit": "ファイルサイズ制限",
     "growthLimit": "1分間の増加量制限",
     "limitOff": "オフ",
