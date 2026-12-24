@@ -2,7 +2,7 @@
 
 File growth monitoring helps you catch rapidly growing logs and other unusually large files before they consume your available disk space. It runs locally on Windows, reads file metadata only, and is off by default. It never deletes a file, stops a process, or enforces a disk quota.
 
-> The diagrams below illustrate actual controls and their English labels from the source code. They are not screenshots. The live Windows checks below passed; the actual UI captures could not be exported from the remote capture session. See **Capture real Windows screenshots** for the reproducible capture procedure.
+> The images below are actual, unmodified screenshots of the Argus Windows UI, captured on an isolated Windows VM in English with synthetic test data (no personal files or paths). Live file-observer checks are reported separately in **Windows verification**.
 
 ## Enable monitoring
 
@@ -13,7 +13,17 @@ File growth monitoring helps you catch rapidly growing logs and other unusually 
 
 You can also turn on **Monitor file growth** before adding any folders. The **Watched folders** card then displays **Monitoring requires at least one folder.** The switch stays on, but no folders are watched until you add one. Removing the last folder returns the monitor to this waiting state without switching it off.
 
-![Illustrated settings panel: numbered callouts show File growth, Add folder, the two limits, and Monitor file growth](../../../docs/images/guide/file-growth-config-illustration.svg)
+**Default state:** monitoring is Off.
+
+![Argus File growth settings with monitoring Off and no folder](../../../docs/images/guide/file-growth-en-disabled.png)
+
+**Waiting for a folder:** monitoring is On; the prerequisite warning is displayed.
+
+![Argus File growth settings with monitoring On and the missing-folder warning](../../../docs/images/guide/file-growth-en-waiting-for-folder.png)
+
+**Folder configured:** this screenshot shows a sample folder added while monitoring is still Off. Enable the switch to begin monitoring.
+
+![Argus File growth settings with the sample Contoso Logs folder configured and two threshold selectors](../../../docs/images/guide/file-growth-en-configured.png)
 
 ### Which limits should I use?
 
@@ -28,7 +38,9 @@ Use both limits for ordinary log monitoring. For example, a 100 MiB file limit a
 
 Scroll to **Recent alerts**. Each alert identifies which limit was reached, the file path, observed size, growth and time.
 
-![Illustrated recent-alerts panel showing a sample file, size and growth, Show in Explorer, Find open handles and Clear alerts](../../../docs/images/guide/file-growth-alert-illustration.svg)
+![Argus recent-alerts panel showing a sample file, Both limits reached, size and growth, actions and incomplete coverage](../../../docs/images/guide/file-growth-en-alert.png)
+
+This screenshot uses a synthetic example to show both an alert and the **Incomplete coverage** warning. The file path and values are test data; the real file-observer tests below used separate disposable 6 MiB logs.
 
 - **Show in Explorer** opens the file location so you can examine it.
 - **Find open handles** uses Argus's existing file-handle lookup to identify processes that may be using the file. An open handle does not prove which process is writing to it.
@@ -105,7 +117,7 @@ $exe = 'C:\path\to\Argus-0.9.2-file-growth-x64.exe'
 node scripts/ui-shots.mjs file-growth-en tools/window-probe/steps/file-growth.json --executable $exe --theme light --language en-US
 ```
 
-The existing script writes PNG captures and its assertion/layout reports to `target/native-validation/file-growth-en`. Inspect `results.json` and `findings.json` before using the images. The fixture intentionally displays an incomplete-coverage example. Replace the illustrative images above only with verified captures of the actual app; keep captions clear about fixture data versus a live test. See [UI verification](../../development/gpui/verification.md#screenshots-and-recordings) for details.
+The existing script writes PNG captures and its assertion/layout reports to `target/native-validation/file-growth-en`. Inspect `results.json` and `findings.json` before using the images. The fixture intentionally displays an incomplete-coverage example. The four images in this guide are verified captures from this scenario. On the Windows VM, both interaction assertions passed, with no reported layout findings, errors or foreground violations. See [UI verification](../../development/gpui/verification.md#screenshots-and-recordings) for details.
 
 ## Windows verification
 
@@ -120,4 +132,4 @@ The Windows x64 test executable built from commit [`aa7862a`](https://github.com
 | Remove the final folder | Pass | Monitor stayed On, the prerequisite warning returned, and the old folder's alerts were removed. |
 | Tray notifications, Explorer and handle-lookup actions | Not run | The alert action controls were visible; they were not exercised. |
 
-The remote UI session displayed real screenshots but could not save their image bytes to files. The illustrations remain in this guide until exported Windows captures are available. No GitHub Actions runs were used for this test.
+The separate native screenshot harness also passed both interaction assertions and produced the four genuine Windows PNGs above from its isolated fixture. It reported no findings, errors or foreground violations. No GitHub Actions runs were used for either check.
