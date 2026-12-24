@@ -291,6 +291,9 @@ pub struct Settings {
     /// Answer AI clients' read-only questions (`argus --mcp`) over the
     /// user's local pipe; off, the pipe does not exist.
     pub ai_access: bool,
+    /// Explicit local opt-in to observe the size of files in selected folders.
+    #[serde(deserialize_with = "lenient_monitor")]
+    pub file_growth: crate::file_growth::Config,
     /// Check for updates in the background.
     pub update_check: bool,
     /// Say in a Windows notification that an update waits while the window
@@ -342,6 +345,7 @@ impl Default for Settings {
             kernel_sensors: false,
             sensor_setup_pending: false,
             ai_access: false,
+            file_growth: crate::file_growth::Config::default(),
             update_check: true,
             update_notify: true,
             update_channel: UpdateChannel::default(),

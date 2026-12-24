@@ -45,6 +45,7 @@ pub fn keep_local(target: &mut Settings, local: &Settings) {
     target.kernel_sensors = local.kernel_sensors;
     target.sensor_setup_pending = local.sensor_setup_pending;
     target.ai_access = local.ai_access;
+    target.file_growth.clone_from(&local.file_growth);
     target.desktop_monitor.position = local.desktop_monitor.position;
 }
 
@@ -408,6 +409,33 @@ mod tests {
         };
         settings.desktop_monitor.position = Some([-1440, 64]);
         settings
+    }
+
+    #[test]
+    fn file_growth_paths_and_opt_in_never_transfer() {
+        let mut local = Settings::default();
+        local.file_growth.enabled = true;
+        local
+            .file_growth
+            .folders
+            .push(PathBuf::from(r"C:\Private\Logs"));
+        let bytes = export(&local, &BTreeMap::new(), "0.9.2", sample_time()).unwrap();
+        let raw: Value = serde_json::from_slice(&bytes).unwrap();
+        assert!(raw["settings"].get("fileGrowth").is_none());
+
+        let mut incoming = Settings::default();
+        incoming.file_growth.enabled = true;
+        incoming
+            .file_growth
+            .folders
+            .push(PathBuf::from(r"C:\Other\Logs"));
+        let merged = merge_settings(&incoming, &Settings::default());
+        assert!(!merged.file_growth.enabled);
+        assert!(merged.file_growth.folders.is_empty());
+        assert_eq!(
+            merge_settings(&incoming, &local).file_growth,
+            local.file_growth
+        );
     }
 
     #[test]

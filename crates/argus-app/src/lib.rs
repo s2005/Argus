@@ -5,6 +5,7 @@ pub mod commands;
 pub mod config;
 pub mod desktop_identity;
 pub mod explorer;
+pub mod file_growth;
 pub mod installer;
 pub mod installing;
 pub mod plugins;
