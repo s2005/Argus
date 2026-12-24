@@ -43,6 +43,7 @@ export const STEP_RULES = [
   [/^src-gpui\/src\/frontend\/pages\/(settings\/|section_rail\.rs$)/, ["section-rail", "setting-folds", "service-damaged", "hardware-acceleration", "history-settings"]],
   [/^src-gpui\/src\/frontend\/pages\/settings\/data\.rs$/, ["byte-units"]],
   [/^src-gpui\/src\/frontend\/pages\/settings\/ai\.rs$/, ["ai-access"]],
+  [/^src-gpui\/src\/frontend\/pages\/settings\/file_growth\.rs$/, ["file-growth"]],
   [/^src-gpui\/src\/(frontend\/pages\/settings\/(plugins|language)|language_plugins|catalog)\.rs$|^crates\/(argus-app\/src\/plugins(\.rs$|\/)|argus-plugin\/src\/|argus-view-logic\/src\/(plugins|catalog)\.rs$)|^resources\/plugin-policy\.json$/, ["language-plugin", "language-plugin-recovery", "language-plugin-missing"]],
   [/^src-gpui\/src\/frontend\/pages\/settings\/transfer\.rs$|^crates\/argus-app\/src\/settings\/transfer\.rs$|^src-gpui\/src\/restart\.rs$/, ["config-transfer"]],
   [/^src-gpui\/src\/frontend\/(pages\/settings\/fonts|theme|appearance)\.rs$|^src-gpui\/src\/platform\/fonts\.rs$|^crates\/argus-view-logic\/src\/fonts\.rs$/, ["font-family", "taskbar-font"]],

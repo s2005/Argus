@@ -94,6 +94,23 @@ impl Desktop {
                 window,
                 cx,
             ),
+            "set_file_growth_config" => self.request(
+                AppCommand::FileGrowthStatus,
+                Some(Answer::FileGrowth),
+                RequestMeta::default(),
+                window,
+                cx,
+            ),
+            "clear_file_growth_alerts" => {
+                self.held.keep(&Answer::FileGrowth, reply);
+                self.request(
+                    AppCommand::FileGrowthStatus,
+                    Some(Answer::FileGrowth),
+                    RequestMeta::default(),
+                    window,
+                    cx,
+                );
+            }
             "administrator_status" => {
                 self.overlay.busy.remove("administratorStatus");
                 self.overlay.errors.remove("administratorStatus");
@@ -407,6 +424,9 @@ impl Desktop {
                 wrapped("settings.startup.closeToTray.error"),
             ),
             "set_ai_access" => self.notify_toast(ToastKind::Error, wrapped("settings.ai.error")),
+            "set_file_growth_config" | "clear_file_growth_alerts" => {
+                self.notify_toast(ToastKind::Error, message.to_owned())
+            }
             "set_background_intervals" => {
                 self.notify_toast(ToastKind::Error, wrapped("settings.data.background.error"))
             }

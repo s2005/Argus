@@ -422,10 +422,17 @@ fn tray_callback(app: &Host, hwnd: HWND, w: WPARAM, l: LPARAM) {
         TrayAction::Press => mark_right_press(),
         TrayAction::Notification => {
             close_card();
-            // The dialog first: the window coming back then finds it open
-            // and says nothing about the background refresh rate.
-            app.emit(HostEvent::ShowUpdate);
-            show_main(app);
+            // Open the surface corresponding to the latest tray notification.
+            if RUNTIME
+                .file_growth_notification
+                .swap(false, Ordering::AcqRel)
+            {
+                app.emit(HostEvent::ShowFileGrowth);
+                super::show_main_at_page(app);
+            } else {
+                app.emit(HostEvent::ShowUpdate);
+                show_main(app);
+            }
         }
     }
 }

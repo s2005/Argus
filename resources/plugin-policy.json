@@ -87,6 +87,7 @@
     "data": [
       "history.watch.delete",
       "settings.ai.",
+      "settings.fileGrowth.",
       "settings.data.history.clear",
       "settings.data.history.confirm.",
       "settings.data.history.detail.confirmBody",

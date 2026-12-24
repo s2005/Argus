@@ -121,6 +121,7 @@ pub(in crate::frontend) struct Held {
     /// made since brings, before the window first shows, is not the start's.
     pub(in crate::frontend) administrator_at_start: Option<argus_service::admin::Status>,
     pub(in crate::frontend) ai_access: Heard<argus_app::automation::AccessStatus>,
+    pub(in crate::frontend) file_growth: Heard<argus_app::file_growth::Report>,
     /// The process watch; nothing while no process is watched.
     pub(in crate::frontend) process_watch: Heard<WatchView>,
     pub(in crate::frontend) lockers: Heard<LockReport>,
@@ -161,6 +162,7 @@ impl Held {
             administrator: Heard::NotYet,
             administrator_at_start: None,
             ai_access: Heard::NotYet,
+            file_growth: Heard::NotYet,
             process_watch: Heard::NotYet,
             lockers: Heard::NotYet,
             desktop_shell: Heard::NotYet,
@@ -189,6 +191,9 @@ impl Held {
             (Answer::Updates, AppReply::UpdateStatus(told)) => self.updates.said(Some(told)),
             (Answer::Taskmgr, AppReply::TaskManagerStatus(told)) => self.taskmgr.said(Some(told)),
             (Answer::AiAccess, AppReply::AiAccessStatus(told)) => self.ai_access.said(Some(told)),
+            (Answer::FileGrowth, AppReply::FileGrowthReport(told)) => {
+                self.file_growth.said(Some(told))
+            }
             (Answer::DesktopShell, AppReply::DesktopShell(told)) => {
                 self.desktop_shell.said(told.as_ref())
             }
@@ -244,6 +249,9 @@ impl Held {
             }
             (Answer::AiAccess, AppReply::AiAccessStatus(told)) => {
                 self.ai_access = Heard::Told(told.clone());
+            }
+            (Answer::FileGrowth, AppReply::FileGrowthReport(told)) => {
+                self.file_growth = Heard::Told(told.clone());
             }
             (Answer::ProcessWatch, AppReply::WatchProcess(told)) => {
                 self.process_watch = told.clone().into();
@@ -302,6 +310,7 @@ impl Held {
             Answer::Taskmgr => self.taskmgr = Heard::NotYet,
             Answer::Administrator => self.administrator = Heard::NotYet,
             Answer::AiAccess => self.ai_access = Heard::NotYet,
+            Answer::FileGrowth => self.file_growth = Heard::NotYet,
             Answer::ProcessWatch => self.process_watch = Heard::NotYet,
             Answer::Lockers => self.lockers = Heard::NotYet,
             Answer::DesktopShell => self.desktop_shell = Heard::NotYet,
@@ -339,6 +348,7 @@ impl Held {
             Answer::Taskmgr => self.taskmgr.came(),
             Answer::Administrator => self.administrator.came(),
             Answer::AiAccess => self.ai_access.came(),
+            Answer::FileGrowth => self.file_growth.came(),
             Answer::ProcessWatch => self.process_watch.came(),
             Answer::Lockers => self.lockers.came(),
             Answer::DesktopShell => self.desktop_shell.came(),

@@ -15,6 +15,7 @@ mod ai;
 mod animation;
 mod cards;
 mod data;
+mod file_growth;
 mod fonts;
 mod hotkey;
 mod language;
@@ -33,13 +34,14 @@ pub(in crate::frontend) use animation::AdapterListing;
 pub(in crate::frontend) use cards::BODY_INDENT;
 pub(in crate::frontend) use plugins::PluginPanel;
 
-pub(super) const SECTIONS: [&str; 10] = [
+pub(super) const SECTIONS: [&str; 11] = [
     "language",
     "startup",
     "hotkey",
     "privilege",
     "motion",
     "data",
+    "fileGrowth",
     "ai",
     "rules",
     "update",
@@ -52,7 +54,7 @@ fn section_icon(section: &str) -> &'static str {
         "hotkey" => "KeyboardIcon",
         "privilege" => "ShieldIcon",
         "motion" => "SparkleIcon",
-        "data" => "HistoryIcon",
+        "data" | "fileGrowth" => "HistoryIcon",
         "ai" => "BotIcon",
         "rules" => "RulesIcon",
         "update" => "UpdateIcon",
@@ -128,6 +130,13 @@ impl Desktop {
         self.request(
             crate::app_command::AppCommand::AiAccessStatus,
             Some(Answer::AiAccess),
+            crate::app_command::RequestMeta::default(),
+            window,
+            cx,
+        );
+        self.request(
+            crate::app_command::AppCommand::FileGrowthStatus,
+            Some(Answer::FileGrowth),
             crate::app_command::RequestMeta::default(),
             window,
             cx,
@@ -565,6 +574,7 @@ impl Desktop {
                 );
             }
             "data" => self.data_cards(&mut cards, window, cx),
+            "fileGrowth" => self.file_growth_cards(&mut cards, window, cx),
             "ai" => self.ai_cards(&mut cards, window, cx),
             "rules" => cards.push(self.rules_setting(cx)),
             "update" => self.update_cards(&mut cards, window, cx),

@@ -673,6 +673,9 @@ pub enum AppCommand {
         enabled: bool,
     },
     AiAccessStatus,
+    SetFileGrowthConfig(argus_app::file_growth::Config),
+    FileGrowthStatus,
+    ClearFileGrowthAlerts,
     SetTray(TrayPatch),
     SetDesktopMonitor(DesktopMonitorPatch),
     SetTaskbarMonitor(TaskbarMonitorPatch),
@@ -941,6 +944,7 @@ pub enum AppReply {
     PrivilegedServiceStatus(ServiceStatus),
     AdministratorStatus(argus_service::admin::Status),
     AiAccessStatus(argus_app::automation::AccessStatus),
+    FileGrowthReport(argus_app::file_growth::Report),
     RuleStats(HashMap<String, RuleStats>),
     HistoryRange(Option<(i64, i64)>),
     Series(history::HistorySeries),
@@ -994,6 +998,9 @@ impl AppReply {
             }
             Self::AiAccessStatus(v) => {
                 serde_json::to_value(v).expect("serializable AI access status")
+            }
+            Self::FileGrowthReport(v) => {
+                serde_json::to_value(v).expect("serializable file growth report")
             }
             Self::RuleStats(v) => serde_json::to_value(v).expect("serializable rule stats"),
             Self::HistoryRange(v) => serde_json::to_value(v).expect("serializable history range"),
@@ -1083,6 +1090,7 @@ impl AppReply {
             | "note_version_seen"
             | "set_close_to_tray"
             | "set_ai_access"
+            | "set_file_growth_config"
             | "set_tray"
             | "set_desktop_monitor"
             | "set_taskbar_monitor"
@@ -1111,6 +1119,9 @@ impl AppReply {
                 .map_err(|_| decode_err()),
             "ai_access_status" => serde_json::from_value(value)
                 .map(Self::AiAccessStatus)
+                .map_err(|_| decode_err()),
+            "file_growth_status" | "clear_file_growth_alerts" => serde_json::from_value(value)
+                .map(Self::FileGrowthReport)
                 .map_err(|_| decode_err()),
             "task_manager_status" | "manage_task_manager" => serde_json::from_value(value)
                 .map(Self::TaskManagerStatus)
@@ -1219,6 +1230,9 @@ impl AppCommand {
             Self::SetCloseToTray { .. } => "set_close_to_tray",
             Self::SetAiAccess { .. } => "set_ai_access",
             Self::AiAccessStatus => "ai_access_status",
+            Self::SetFileGrowthConfig(_) => "set_file_growth_config",
+            Self::FileGrowthStatus => "file_growth_status",
+            Self::ClearFileGrowthAlerts => "clear_file_growth_alerts",
             Self::SetTray(_) => "set_tray",
             Self::SetDesktopMonitor(_) => "set_desktop_monitor",
             Self::SetTaskbarMonitor(_) => "set_taskbar_monitor",
@@ -1489,6 +1503,7 @@ impl AppCommand {
                 | Self::TaskManagerStatus
                 | Self::PrivilegedServiceStatus
                 | Self::AiAccessStatus
+                | Self::FileGrowthStatus
                 | Self::UpdateStatus
                 | Self::RuleStats
         )
@@ -1652,6 +1667,9 @@ impl AppCommand {
             Self::SetKernelSensors { enabled, replace } => {
                 json!({ "enabled": enabled, "replace": replace })
             }
+            Self::SetFileGrowthConfig(config) => {
+                json!({"enabled": config.enabled, "folderCount": config.folders.len(), "maxSizeMib": config.max_size_mib, "maxGrowthMib": config.max_growth_mib})
+            }
             Self::SetTray(patch) => json!(patch),
             Self::SetBackgroundIntervals { minimized, tray } => {
                 json!({ "minimized": minimized, "tray": tray })
@@ -1776,6 +1794,9 @@ impl AppCommand {
                 create_time: arg_or_default(args, "createTime"),
             },
             "registered_debugger" => Self::RegisteredDebugger,
+            "file_growth_status" => Self::FileGrowthStatus,
+            "clear_file_growth_alerts" => Self::ClearFileGrowthAlerts,
+            "set_file_growth_config" => Self::SetFileGrowthConfig(arg(args, "config")?),
             "control_process_window" => Self::ControlProcessWindow {
                 pid: arg_or_default(args, "pid"),
                 create_time: arg_or_default(args, "createTime"),
@@ -1864,6 +1885,30 @@ mod tests {
             }
             _ => {}
         }
+    }
+
+    #[test]
+    fn file_growth_report_round_trips_and_settings_command_omits_private_paths() {
+        use argus_app::file_growth::{Config, Report};
+        let report = Report {
+            enabled: true,
+            notifications_lost: 1,
+            ..Report::default()
+        };
+        let value = AppReply::FileGrowthReport(report.clone()).into_value();
+        assert!(
+            matches!(AppReply::from_resolve("file_growth_status", value), Ok(AppReply::FileGrowthReport(actual)) if actual == report)
+        );
+        let command = AppCommand::SetFileGrowthConfig(Config {
+            enabled: true,
+            folders: vec![r"C:\Contoso\Private".into()],
+            ..Config::default()
+        });
+        assert_eq!(command.command_name(), "set_file_growth_config");
+        let args = command.skipped_args(&super::RequestMeta::default());
+        assert_eq!(args["folderCount"], 1);
+        assert!(args.get("folders").is_none());
+        assert!(!args.to_string().contains("Private"));
     }
 
     #[test]

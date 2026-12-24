@@ -16,6 +16,12 @@ fn attach_indicators(host: &Host, test: bool) {
     if !test || crate::shell::test_tray_delay().is_some() {
         let _ = crate::shell::build_tray(host);
     }
+    if !test
+        && !host.settings().unread()
+        && let Some(service) = &host.app().file_growth
+    {
+        let _ = service.configure(host.settings().get().file_growth);
+    }
     crate::shell::apply_taskbar_monitor(host, &host.settings().get().taskbar_monitor);
 }
 

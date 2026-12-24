@@ -41,6 +41,7 @@ pub(super) struct Notification {
     pub number: u64,
     pub title: String,
     pub text: String,
+    pub file_growth: bool,
 }
 
 struct State {
@@ -262,6 +263,14 @@ impl Worker {
     /// Shows a Windows notification from the icon, once. A hidden icon
     /// shows none, nor keeps it for when it shows again.
     pub fn notify(&self, title: &str, text: &str) {
+        self.notify_kind(title, text, false);
+    }
+
+    pub fn notify_file_growth(&self, title: &str, text: &str) {
+        self.notify_kind(title, text, true);
+    }
+
+    fn notify_kind(&self, title: &str, text: &str, file_growth: bool) {
         self.update(|state, _, _| {
             if state.hidden {
                 return false;
@@ -271,6 +280,7 @@ impl Worker {
                 number,
                 title: title.to_owned(),
                 text: text.to_owned(),
+                file_growth,
             });
             true
         });
@@ -414,7 +424,7 @@ mod tests {
         worker.taskbar(true);
         worker.badge(true);
         worker.notify("first", "text");
-        worker.notify("second", "text");
+        worker.notify_file_growth("second", "text");
         worker.recreate();
         assert!(started.elapsed() < Duration::from_millis(200));
         release.send(()).unwrap();
@@ -433,8 +443,12 @@ mod tests {
         // Only the latest notification is left to show.
         let notification = last.notification.expect("a notification");
         assert_eq!(
-            (notification.number, notification.title.as_str()),
-            (2, "second")
+            (
+                notification.number,
+                notification.title.as_str(),
+                notification.file_growth
+            ),
+            (2, "second", true)
         );
         worker.shutdown(Duration::from_secs(1));
         assert!(results.recv_timeout(Duration::from_secs(2)).unwrap().closed);

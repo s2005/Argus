@@ -95,6 +95,8 @@ pub struct AppState {
     signature_checks: bool,
     services: ServiceCatalog,
     rules: Arc<RuleRunner>,
+    #[cfg(windows)]
+    file_growth: Option<argus_app::file_growth::Service>,
 }
 #[derive(Default)]
 pub struct Latest(pub RwLock<Option<Arc<Snapshot>>>);
@@ -348,6 +350,12 @@ pub fn run() -> anyhow::Result<()> {
             rules.clone(),
         )
     };
+    #[cfg(windows)]
+    let file_growth = if options.test || settings.unread() {
+        None
+    } else {
+        argus_app::file_growth::Service::new(shell::notify_file_growth).ok()
+    };
     let app_state = AppState {
         sampler,
         elevated,
@@ -357,6 +365,8 @@ pub fn run() -> anyhow::Result<()> {
         signature_checks,
         services: ServiceCatalog::default(),
         rules,
+        #[cfg(windows)]
+        file_growth,
     };
     let saved = settings.get();
     let default = local_data.join("history");

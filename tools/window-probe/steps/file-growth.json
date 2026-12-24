@@ -1,0 +1,19 @@
+{
+  "about": "检查文件增长监控的关闭状态、选择文件夹后的开关、监控提醒与覆盖不完整状态。使用模拟宿主回答，不读取任何实际用户文件。Win32 监控由 argus-core 的实机测试另行验证。",
+  "window": [1240, 900],
+  "steps": [
+    {"control": {"page": "settings", "settingsSection": "fileGrowth", "pointerOutside": true, "data": {
+      "settings": {"fileGrowth": {"enabled": false, "folders": [], "maxSizeMib": 100, "maxGrowthMib": 500}},
+      "fileGrowth": {"enabled": false, "roots": [], "alerts": [], "notificationsLost": 0, "alertsDropped": 0}
+    }}, "capture": "disabled"},
+    {"control": {"data": {
+      "settings": {"fileGrowth": {"enabled": false, "folders": ["C:\\Contoso\\Logs"], "maxSizeMib": 100, "maxGrowthMib": 500}},
+      "fileGrowth": {"enabled": false, "roots": [{"path": "C:\\Contoso\\Logs", "status": "disabled", "errorCode": null}], "alerts": []}
+    }}, "capture": "configured"},
+    {"control": {"clickAnchor": "fileGrowth"}, "inspect": "layout", "label": "enable", "expect": {"skippedRequest.command": "set_file_growth_config", "skippedRequest.args.enabled": true, "skippedRequest.args.folderCount": 1}},
+    {"control": {"pointerOutside": true, "data": {
+      "settings": {"fileGrowth": {"enabled": true, "folders": ["C:\\Contoso\\Logs"], "maxSizeMib": 100, "maxGrowthMib": 500}},
+      "fileGrowth": {"enabled": true, "roots": [{"path": "C:\\Contoso\\Logs", "status": "incomplete", "errorCode": null}], "alerts": [{"sequence": 1, "path": "C:\\Contoso\\Logs\\python-errors.log", "sizeBytes": 629145600, "growthBytes": 524288000, "sizeAlert": true, "growthAlert": true, "observedAtMs": 1798124400000}], "notificationsLost": 1, "alertsDropped": 0}
+    }}, "capture": "alert"}
+  ]
+}

@@ -150,6 +150,7 @@ pub enum HostEvent {
     Restored(RestoredInfo),
     HotkeyChanged,
     ShowUpdate,
+    ShowFileGrowth,
     /// The main window was closed while that exits Argus and takes these
     /// monitors with it (`Settings::closing_takes`): the interface asks
     /// first.
@@ -208,6 +209,7 @@ impl HostEvent {
             Self::Restored(_) => "argus-restored",
             Self::HotkeyChanged => "argus-hotkey-changed",
             Self::ShowUpdate => "argus-show-update",
+            Self::ShowFileGrowth => "argus-show-file-growth",
             Self::CloseQuits(_) => "argus-close-quits",
             Self::TrayPanel(_) => "argus-tray-panel",
             Self::TrayCard { .. } => "argus-tray-card",
@@ -315,6 +317,8 @@ impl HostServices {
             signature_checks: false,
             services: argus_core::services::ServiceCatalog::default(),
             rules: Arc::new(argus_service::RuleRunner::inactive()),
+            #[cfg(windows)]
+            file_growth: None,
         };
         Self::for_test_with(identifier, &root.join("settings.json"), root, true, app)
     }

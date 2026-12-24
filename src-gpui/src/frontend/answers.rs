@@ -23,6 +23,7 @@ pub(in crate::frontend) enum Answer {
     /// AI access: whether the pipe is open, what clients start, the last
     /// question answered.
     AiAccess,
+    FileGrowth,
     /// The process watch: its state, runs and points.
     ProcessWatch,
     Services,
@@ -66,7 +67,7 @@ pub(in crate::frontend) enum Answer {
 }
 
 /// The answers without a parameter, each with its name.
-const NAMED: [(Answer, &str); 28] = [
+const NAMED: [(Answer, &str); 29] = [
     (Answer::SmuSample, "smuSample"),
     (Answer::Inspector, "inspector"),
     (Answer::Settings, "settings"),
@@ -76,6 +77,7 @@ const NAMED: [(Answer, &str); 28] = [
     (Answer::Taskmgr, "taskmgr"),
     (Answer::Administrator, "administrator"),
     (Answer::AiAccess, "aiAccess"),
+    (Answer::FileGrowth, "fileGrowth"),
     (Answer::ProcessWatch, "processWatch"),
     (Answer::Services, "services"),
     (Answer::Startup, "startup"),

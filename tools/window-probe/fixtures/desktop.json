@@ -11575,6 +11575,13 @@
     "portable": false,
     "checksEnded": 0
   },
+  "fileGrowth": {
+    "enabled": false,
+    "roots": [],
+    "alerts": [],
+    "notificationsLost": 0,
+    "alertsDropped": 0
+  },
   "aiAccess": {
     "listening": false,
     "failure": null,

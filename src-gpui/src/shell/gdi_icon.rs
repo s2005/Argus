@@ -649,6 +649,9 @@ impl NativeTray {
                 self.generation = Some(update.generation);
                 if let Some(notification) = notification {
                     self.notified = notification.number;
+                    RUNTIME
+                        .file_growth_notification
+                        .store(notification.file_growth, Ordering::Release);
                 }
                 true
             }
@@ -800,6 +803,7 @@ mod tray_tests {
                 number: 1,
                 title: "Argus 1.2.0 已准备就绪".into(),
                 text: "更".repeat(300),
+                file_growth: false,
             }),
             ..Default::default()
         };
@@ -909,6 +913,7 @@ mod tray_tests {
                 number,
                 title: "update".into(),
                 text: "text".into(),
+                file_growth: false,
             }),
             ..Default::default()
         };

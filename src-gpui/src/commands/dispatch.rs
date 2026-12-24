@@ -243,6 +243,15 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
         AppCommand::AiAccessStatus => {
             Ok(AppReply::AiAccessStatus(commands::ai_access_status(host)))
         }
+        AppCommand::SetFileGrowthConfig(config) => Ok(AppReply::Settings(
+            commands::set_file_growth_config(host, config)?,
+        )),
+        AppCommand::FileGrowthStatus => Ok(AppReply::FileGrowthReport(
+            commands::file_growth_status(host),
+        )),
+        AppCommand::ClearFileGrowthAlerts => Ok(AppReply::FileGrowthReport(
+            commands::clear_file_growth_alerts(host)?,
+        )),
         AppCommand::SetTray(patch) => Ok(AppReply::Settings(commands::set_tray(host, patch)?)),
         AppCommand::SetDesktopMonitor(patch) => Ok(AppReply::Settings(
             commands::set_desktop_monitor(host, patch)?,

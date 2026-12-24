@@ -3,6 +3,7 @@
 //! host-only operations (hotkeys, autostart, updater, admin/taskmgr bridges).
 
 mod dispatch;
+mod file_growth;
 mod history;
 mod process;
 mod services;
@@ -22,6 +23,7 @@ use argus_core::{os_message, tr};
 use argus_service::{Operation, Reply, Routed};
 
 pub use dispatch::{OnMain, execute, execute_on_main};
+pub use file_growth::{clear_file_growth_alerts, file_growth_status, set_file_growth_config};
 pub use history::{
     clear_history, history_channels, history_events, history_frame, history_move, history_open_dir,
     history_points, history_range, history_reset_dir, history_table, history_usage,

@@ -65,6 +65,7 @@ struct ShellRuntime {
     pub(super) page_asked: AtomicBool,
     pub(super) away: Mutex<Option<(bool, Option<Instant>)>>,
     pub(super) update: Mutex<Option<String>>,
+    pub(super) file_growth_notification: AtomicBool,
     tray: Mutex<Option<Arc<tray::Worker>>>,
     pub(super) taskbar: Mutex<Option<taskbar::Monitor>>,
     pub(super) tray_id: OnceLock<GUID>,
@@ -101,6 +102,7 @@ impl ShellRuntime {
             page_asked: AtomicBool::new(false),
             away: Mutex::new(None),
             update: Mutex::new(None),
+            file_growth_notification: AtomicBool::new(false),
             tray: Mutex::new(None),
             taskbar: Mutex::new(None),
             tray_id: OnceLock::new(),
@@ -456,7 +458,12 @@ pub fn build_tray(app: &Host) -> anyhow::Result<()> {
     Ok(())
 }
 
-pub fn shutdown(_app: &Host) {
+pub fn shutdown(app: &Host) {
+    #[cfg(windows)]
+    if let Some(service) = &app.app().file_growth {
+        let _ = service.configure(argus_app::file_growth::Config::default());
+    }
+    let _ = app;
     unhook_foreground();
     clear_preview_painter();
     if let Some(monitor) = RUNTIME.taskbar.lock().unwrap().take() {
@@ -875,6 +882,25 @@ pub(super) fn fill_wide(field: &mut [u16], text: &str) {
 pub fn notify_update(title: &str, text: &str) {
     if let Some(worker) = RUNTIME.tray.lock().unwrap().clone() {
         worker.notify(title, text);
+    }
+}
+
+/// The background file observer reports one rate-limited notification. Display
+/// the filename, not the full private path; the complete path is in Settings.
+pub fn notify_file_growth(alert: &argus_app::file_growth::Alert, _count: usize) {
+    if let Some(worker) = RUNTIME.tray.lock().unwrap().clone() {
+        let file = std::path::Path::new(&alert.path)
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or(&alert.path);
+        let title = argus_core::tr!("settings.fileGrowth.notificationTitle");
+        let message = argus_core::tr!(
+            "settings.fileGrowth.notificationBody",
+            file = file,
+            size = alert.size_bytes.div_ceil(1024 * 1024),
+            growth = alert.growth_bytes.div_ceil(1024 * 1024)
+        );
+        worker.notify_file_growth(&title, &message);
     }
 }
 

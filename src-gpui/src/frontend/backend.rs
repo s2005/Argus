@@ -65,6 +65,7 @@ pub(in crate::frontend) fn polled(command: &str) -> bool {
             | "task_manager_status"
             | "privileged_service_status"
             | "ai_access_status"
+            | "file_growth_status"
             | "update_status"
             | "rule_stats"
     )
@@ -524,6 +525,10 @@ impl Desktop {
                 HostEvent::Restored(info) => self.restored(&info, window, cx),
                 HostEvent::HotkeyChanged => self.hotkey_changed(window, cx),
                 HostEvent::ShowUpdate => self.open_dialog("update", json!({}), window, cx),
+                HostEvent::ShowFileGrowth => {
+                    self.set_settings_section("fileGrowth", window, cx);
+                    changed = true;
+                }
                 HostEvent::CloseQuits(monitors) => self.close_quits(monitors, window, cx),
                 HostEvent::TrayPanel(anchor) => {
                     self.tray_flyout(super::tray::Kind::Panel, anchor, window, cx)
