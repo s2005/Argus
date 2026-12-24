@@ -29,6 +29,7 @@ For the project overview and download links, see the [English README](../readme/
   - [Replace Task Manager](guide/settings/task-manager.md): enabling and restoring, antivirus interference, updates, and uninstalling
   - [Animations](guide/settings/animation.md): window transitions, interface and chart animations, hardware acceleration, and rendering GPU
   - [Data and history](guide/settings/data.md): refresh rate, units, and history contents, limits, and storage location
+  - [File growth](guide/settings/file-growth.md): monitor growing files, set limits, review alerts, and test safely
   - [AI access](guide/settings/ai-access.md): read-only queries from AI clients via MCP, client configuration, available data, and exclusions
   - [Rules](guide/settings/rules.md): automatically applying priority or efficiency mode when programs start
   - [Updates](guide/settings/updates.md): checking and installing updates, release notifications, star reminder, and upgrading from older versions

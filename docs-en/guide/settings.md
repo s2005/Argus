@@ -19,6 +19,10 @@ If the settings file remains locked at startup, Argus leaves the existing file u
 
 The **Kernel sensors** toggle under **Permissions** is off by default and available on x64 systems only. For enabling, driver preparation, and troubleshooting, see [Kernel sensors](settings/kernel-sensors.md).
 
+## File Growth
+
+Use **File growth** to monitor selected folders for unusually large or rapidly growing files. See [File growth](settings/file-growth.md) for setup, alerts, and a safe Windows test.
+
 ## AI Access
 
 The **AI access** section is off by default. For client setup and what data is exposed or excluded, see [AI access](settings/ai-access.md).
@@ -38,6 +42,7 @@ The following machine-, installation-, or privacy-specific items are excluded fr
 - Recorded history data and the history folder, plus the categories and name marks the History page remembers for programs it saw running
 - **Start when signing in to Windows**, **Run as administrator**, and **Kernel sensors**
 - **Allow AI clients**
+- File growth monitoring, including watched folder paths and thresholds
 - **Hardware acceleration** and **Rendering GPU**
 - Screen positions of the main window and desktop monitor
 

@@ -1,0 +1,108 @@
+# File growth monitoring
+
+File growth monitoring helps you catch rapidly growing logs and other unusually large files before they consume your available disk space. It runs locally on Windows, reads file metadata only, and is off by default. It never deletes a file, stops a process, or enforces a disk quota.
+
+> The diagrams below illustrate actual controls and their English labels from the source code. They are not screenshots. See **Capture real Windows screenshots** for the reproducible capture procedure; native UI captures are pending.
+
+## Enable monitoring
+
+1. Open **Settings**, then select **File growth**. If necessary, type `File growth` in the settings search box.
+2. Under **Watched folders**, click **Add folder** and choose the directory where your application writes its logs. Subfolders are included. Add up to eight folders; prefer specific log or work directories rather than an entire drive.
+3. Set **File size limit** and **Growth limit per minute**. A value of **Off** disables that individual limit. At least one threshold and one folder are required.
+4. Turn on **Monitor file growth**. Wait until the folder status is **Watching**.
+
+![Illustrated settings panel: numbered callouts show File growth, Add folder, the two limits, and Monitor file growth](../../../docs/images/guide/file-growth-config-illustration.svg)
+
+### Which limits should I use?
+
+| Setting | Default | What it detects |
+| --- | ---: | --- |
+| File size limit | 100 MiB | A file reaches the selected total size, including a large file that already exists when monitoring starts. |
+| Growth limit per minute | 500 MiB | The observed net growth of a file reaches the selected amount within a rolling one-minute window. |
+
+Use both limits for ordinary log monitoring. For example, a 100 MiB file limit and a 50 MiB growth limit per minute will flag both an already large log and a quickly expanding log. For a small project, lower the limits to 20 MiB and 10 MiB per minute. Choose thresholds appropriate for files that are expected to be large. The limits are independent: exceeding either one can trigger an alert.
+
+## Read alerts and locate the file
+
+Scroll to **Recent alerts**. Each alert identifies which limit was reached, the file path, observed size, growth and time.
+
+![Illustrated recent-alerts panel showing a sample file, size and growth, Show in Explorer, Find open handles and Clear alerts](../../../docs/images/guide/file-growth-alert-illustration.svg)
+
+- **Show in Explorer** opens the file location so you can examine it.
+- **Find open handles** uses Argus's existing file-handle lookup to identify processes that may be using the file. An open handle does not prove which process is writing to it.
+- **Clear alerts** clears the current session's alert list. It does not delete the file or disable monitoring.
+
+Windows notifications are rate-limited and are available when the Argus tray icon is displayed. The monitor continues while Argus runs in the background. Fully quitting Argus stops monitoring. A limit that remains exceeded does not generate an alert on every file change.
+
+## Folder status and troubleshooting
+
+| Status | Meaning |
+| --- | --- |
+| Disabled | Monitoring is not enabled. |
+| Starting | The observer is starting or establishing its baseline. |
+| Watching | The folder is being watched. |
+| Incomplete coverage | Monitoring has detected a limit or event loss; some files or changes may not be covered. |
+| Unavailable | The folder could not be watched. Check that the folder exists and that the current user can access it. |
+
+If the alert panel reports that some events or alerts were lost, do not assume there are no other growing files. Where possible, Argus attempts to rescan affected folders. Use smaller, more focused folders to reduce monitoring overhead.
+
+## Try it safely on Windows
+
+This optional test creates only a small, disposable log, not a multi-gigabyte file. Open PowerShell as a normal user and create a fresh temporary folder:
+
+```powershell
+$testDir = Join-Path $env:TEMP ('Argus-growth-test-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $testDir | Out-Null
+$testDir
+```
+
+In Argus, add this folder, select **5 MiB** as the file size limit and **Off** for the growth limit, enable monitoring and wait for **Watching**. Then run the following in the same PowerShell window:
+
+```powershell
+$log = Join-Path $testDir 'test.log'
+$chunk = New-Object byte[] (1MB)
+$stream = [System.IO.File]::Open($log, 'CreateNew', 'Write', 'ReadWrite')
+try {
+    1..6 | ForEach-Object {
+        $stream.Write($chunk, 0, $chunk.Length)
+        $stream.Flush()
+        Start-Sleep -Seconds 2
+    }
+    Start-Sleep -Seconds 15
+} finally {
+    $stream.Dispose()
+}
+```
+
+Expected result: a **Size limit reached** alert for `test.log` appears in **Recent alerts**. While PowerShell holds the file open, **Find open handles** may identify it. Verify the file path using **Show in Explorer**. To finish, remove the disposable folder from Watched folders, restore your chosen limits, and delete just the test folder if you no longer need it.
+
+To test growth independently, use a fresh folder and file, set the file size limit to **Off** and growth to **5 MiB**, establish the baseline with an empty file, and append 6 MiB to that file over a few seconds. A **Growth limit reached** alert is expected once sufficient growth has been observed.
+
+## Privacy and limitations
+
+- File contents are never inspected by this monitor. Folder paths and monitor settings stay local; they are not exported with the configuration.
+- Recent alerts are held in memory, up to 128 entries per session. Clearing alerts or quitting removes that history.
+- The observer has bounded scan, file-tracking and alert capacity. It skips reparse points, and marks incomplete or unavailable coverage where appropriate. An overwritten, truncated or replaced file needs a fresh baseline; a newly observed file may not have enough history to establish its previous growth.
+- This feature is an early warning system, not a replacement for log rotation, disk quotas, backups or application-level error handling.
+
+## Capture real Windows screenshots
+
+For contributors: the feature branch already contains a fixture scenario in [`tools/window-probe/steps/file-growth.json`](../../../tools/window-probe/steps/file-growth.json). It exercises disabled, configured and alert states, using synthetic data rather than exposing personal paths or logs. It does not verify the live disk observer.
+
+On a Windows computer with an interactive desktop, Git, the repository's Rust/MSVC build prerequisites and Node/pnpm, check out this documentation branch. From the repository root, install the JavaScript dependencies and build the capture probe:
+
+```powershell
+pnpm install --frozen-lockfile
+cargo build --locked --release -p argus-window-probe --features capture
+```
+
+Use the already built executable by setting `$exe` to its actual path:
+
+```powershell
+$exe = 'C:\path\to\Argus-0.9.2-file-growth-x64.exe'
+node scripts/ui-shots.mjs file-growth-en tools/window-probe/steps/file-growth.json --executable $exe --theme light --language en-US
+```
+
+The existing script writes PNG captures and its assertion/layout reports to `target/native-validation/file-growth-en`. Inspect `results.json` and `findings.json` before using the images. The fixture intentionally displays an incomplete-coverage example. Replace the illustrative images above only with verified captures of the actual app; keep captions clear about fixture data versus a live test. See [UI verification](../../development/gpui/verification.md#screenshots-and-recordings) for details.
+
+Actual Windows captures and live observer verification are pending.
