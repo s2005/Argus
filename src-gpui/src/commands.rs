@@ -547,6 +547,8 @@ mod tests {
                 signatures: argus_core::SignatureStore::inactive(),
                 signature_checks: false,
                 services: Default::default(),
+                #[cfg(windows)]
+                file_growth: None,
             },
         );
         let ask = |cmd: AppCommand| execute(&host, cmd).unwrap();
@@ -866,6 +868,8 @@ mod tests {
                     signature_checks: false,
                     services: argus_core::services::ServiceCatalog::default(),
                     rules: std::sync::Arc::new(argus_service::RuleRunner::inactive()),
+                    #[cfg(windows)]
+                    file_growth: None,
                 },
                 store,
                 crate::hotkey::HotkeyState::default(),
