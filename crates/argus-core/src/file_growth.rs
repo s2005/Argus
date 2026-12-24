@@ -5,6 +5,15 @@ use std::time::Duration;
 
 pub const GROWTH_WINDOW: Duration = Duration::from_secs(60);
 
+#[cfg(any(windows, test))]
+mod changes;
+#[cfg(windows)]
+mod native;
+#[cfg(windows)]
+pub use changes::{Change, ChangeKind};
+#[cfg(windows)]
+pub use native::{ChangeBatch, DirectoryWatch};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
     /// A zero limit disables this check.
