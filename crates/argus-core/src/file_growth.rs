@@ -7,10 +7,18 @@ pub const GROWTH_WINDOW: Duration = Duration::from_secs(60);
 
 #[cfg(any(windows, test))]
 mod changes;
+#[cfg(any(windows, test))]
+mod folder;
+#[cfg(windows)]
+pub use folder::FileAlert;
+#[cfg(windows)]
+mod monitor;
 #[cfg(windows)]
 mod native;
 #[cfg(windows)]
 pub use changes::{Change, ChangeKind};
+#[cfg(windows)]
+pub use monitor::{FolderMonitor, Update};
 #[cfg(windows)]
 pub use native::{ChangeBatch, DirectoryWatch};
 
